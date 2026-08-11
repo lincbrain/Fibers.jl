@@ -30,5 +30,9 @@ jobs:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
       - uses: julia-actions/cache@v1
-      - uses: julia-actions/julia-buildpkg@v1
-      - uses: julia-actions/julia-runtest@v1
+      - name: Install xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Build package (precompile) under xvfb
+        run: xvfb-run -a julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.build()'
+      - name: Run tests under xvfb
+        run: xvfb-run -a julia --project=. -e 'using Pkg; Pkg.test(coverage=true)'
