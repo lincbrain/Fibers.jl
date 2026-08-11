@@ -62,6 +62,10 @@ julia> tr = trk_read("/usr/local/freesurfer/dev/trctrain/hcp/mgh_1001/syn/acomm.
 julia> trk_write(tr, "/tmp/acomm.trk")
 ```
 
+## DeconvolutionEngine
+
+Below are examples of how to use DeconvolutionEngine functions. Most of these functions have additional options so please refer to the documentation next to each function for more ways to use them.
+
 ### load files
 
 ```julia
@@ -71,7 +75,6 @@ julia> diffusion_dirs, diffusion_signals, b_val, affine = Fibers.DeconvolutionEn
 ```julia
 julia> diffusion_dirs, diffusion_signals, bvals, affine = Fibers.DeconvolutionEngine.LoadDWI.load_multi_shell_dwi(<DWI file>, <bval file>, <bvec file>)
 ```
-
 
 ### Generate single shell response function
 
