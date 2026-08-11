@@ -18,6 +18,7 @@ using JLD
 using NIfTI
 using Statistics
 using LinearAlgebra
+using StaticArrays
 using Base.Threads
 
 maxit = 2
@@ -299,12 +300,12 @@ function dhollander(diffusion_dirs::Matrix{T}, diffusion_signals::Array{T,4}, bv
             for z in 1:Z
                 if eroded_mask[x, y, z]
                     t = @view tensors[x, y, z, :]
-                    mat = [t[1] t[4] t[5];
+                    mat = @SMatrix [t[1] t[4] t[5];
                         t[4] t[2] t[6];
                         t[5] t[6] t[3]]
-                    vals, vecs = eigen(mat)
-                    v1 = vecs[:, argmax(vals)]
-                    MD[x, y, z] = sum(vals) / 3
+                    E = eigen(Symmetric(mat))
+                    v1 = E.vectors[:, argmax(E.values)]
+                    MD[x, y, z] = sum(E.values) / 3
                     vectors[x, y, z, :] .= v1
                 end
             end

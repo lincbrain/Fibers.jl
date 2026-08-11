@@ -6,6 +6,7 @@ using ..SH
 using ..ConstrainedLeastSquares
 using ..Sphere
 using LinearAlgebra
+using StaticArrays
 using Base.Threads
 using JLD
 
@@ -126,22 +127,21 @@ Compute a rotation matrix to rotate dir to [0, 0, 1]
 A 3x3 rotation matrix as `Matrix{T}`.
 """
 function generate_rotation_matrix(dir::Vector{T}) where {T<:Union{Float32,Float64}}
-    R::Matrix{T} = zeros(T, (3, 3))
-    R[3, :] .= dir
+    d = SVector{3,T}(dir[1], dir[2], dir[3])
 
-    vec2 = randn(3)
-    vec2 = cross(dir, vec2)
+    vec2 = cross(d, @SVector randn(T, 3))
     while norm(vec2) < 1e-10
-        vec2 = randn(3)
-        vec2 = cross(dir, vec2)
+        vec2 = cross(d, @SVector randn(T, 3))
     end
-    normalize!(vec2)
+    vec2 = normalize(vec2)
 
-    R[1, :] = vec2
-    vec3 = cross(dir, vec2)
-    normalize!(vec3)
-    R[2, :] = vec3
-    return R
+    vec3 = normalize(cross(d, vec2))
+
+    R = @SMatrix [vec2[1] vec2[2] vec2[3];
+        vec3[1] vec3[2] vec3[3];
+        d[1] d[2] d[3]]
+
+    return Matrix{T}(R)
 end
 
 
